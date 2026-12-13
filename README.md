@@ -5,6 +5,8 @@ Você escreve em markdown, cola prints e IoCs, e vê o post **exatamente como va
 
 Roda no navegador, sem instalar nada e sem servidor: Windows, macOS e Linux.
 
+![Writeup Studio: modelo de ameaça no modo dividido, editor à esquerda e prévia do blog à direita](assets/screenshot.png)
+
 ## Como usar
 
 1. Abra o `index.html` no **Chrome, Edge ou Brave** (duplo clique já funciona).
