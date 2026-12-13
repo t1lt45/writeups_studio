@@ -9,7 +9,7 @@ Roda no navegador, sem instalar nada e sem servidor: Windows, macOS e Linux.
 
 ## Como usar
 
-1. Abra o `index.html` no **Chrome, Edge ou Brave** (duplo clique já funciona).
+1. Abra **https://tiltas.me/writeups_studio/** no **Chrome, Edge ou Brave**, ou o `index.html` deste repositório (duplo clique já funciona).
 2. Clique em **conectar pasta do blog** e escolha a pasta do repositório `t1lt45.github.io`.
 3. **+ novo** e escolha um modelo:
    - **Ameaça** (achados): o phishing, análise do comando/payload trecho por trecho, cadeia de infecção, IoCs, resposta e proteção.
@@ -72,3 +72,8 @@ Se mudar o `style.css` do blog, rode `tools/sync-blog-css.sh` para atualizar a c
 ## Privacidade
 
 Nada sai da sua máquina: sem servidor, sem telemetria. A prévia roda num iframe sem permissão de executar scripts, então payloads colados no texto (XSS, por exemplo) não rodam. Os links da prévia abrem o blog publicado numa aba nova.
+A versão online (GitHub Pages) só entrega os arquivos do app: o que você escreve continua no seu navegador e na pasta que você escolher.
+
+## Apoie
+
+O Writeup Studio é livre e vai continuar livre. Se ele te ajudou e você quiser apoiar o projeto: [ko-fi.com/t1lt45](https://ko-fi.com/t1lt45) ☕
