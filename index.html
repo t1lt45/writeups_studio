@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Writeup Studio | t1lt45</title>
+    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+    <link rel="stylesheet" href="css/app.css">
+    <script defer src="vendor/marked.umd.js"></script>
+    <script defer src="js/post.js"></script>
+    <script defer src="js/ioc.js"></script>
+    <script defer src="js/templates.js"></script>
+    <script defer src="js/blog-css.js"></script>
+    <script defer src="js/store.js"></script>
+    <script defer src="js/blog.js"></script>
+    <script defer src="js/zip.js"></script>
+    <script defer src="js/render.js"></script>
+    <script defer src="js/editor.js"></script>
+    <script defer src="js/app.js"></script>
+</head>
+<body>
+<header class="topo">
+    <div class="marca"><span class="marca-nome">t1lt45</span><span class="marca-app">// writeup studio</span></div>
+    <div class="pasta">
+        <span id="pasta-status" class="pasta-status">blog: não conectado</span>
+        <button id="btn-pasta" type="button">conectar pasta do blog</button>
+    </div>
+    <nav class="acoes">
+        <button id="btn-novo" type="button" class="primario">+ novo</button>
+        <button id="btn-salvar" type="button" title="Grava index.md e imagens na pasta do blog (Ctrl+S)">salvar no blog</button>
+        <button id="btn-zip" type="button" title="Baixa a pasta do post (index.md + imagens) em .zip">exportar .zip</button>
+        <button id="btn-copiar" type="button" title="Copia o index.md completo">copiar .md</button>
+    </nav>
+</header>
+
+<div class="layout">
+    <aside class="lateral">
+        <section>
+            <h2>rascunhos locais</h2>
+            <ul id="lista-locais" class="lista"></ul>
+        </section>
+        <section>
+            <h2>no blog <button id="btn-recarregar" type="button" class="mini" title="Recarregar a lista">recarregar</button></h2>
+            <div id="lista-blog"></div>
+        </section>
+        <section>
+            <h2>imagens do post <button id="btn-imagem" type="button" class="mini" title="Anexar imagem">+ imagem</button></h2>
+            <ul id="lista-imagens" class="imagens"></ul>
+            <input type="file" id="input-imagem" accept="image/*" multiple hidden>
+        </section>
+    </aside>
+
+    <main class="area">
+        <form id="meta" class="meta" autocomplete="off">
+            <label class="campo-secao">seção
+                <select name="secao">
+                    <option value="achados">achados</option>
+                    <option value="pesquisas">pesquisas &amp; estudos</option>
+                </select>
+            </label>
+            <fieldset id="campo-tipo" class="campo-tipo">
+                <legend>tipo</legend>
+                <label class="tipo-vulnerabilidade"><input type="radio" name="tipo" value="vulnerabilidade"> vulnerabilidade</label>
+                <label class="tipo-ameaca"><input type="radio" name="tipo" value="ameaça"> ameaça</label>
+            </fieldset>
+            <label class="campo-data">data <input type="date" name="data" required></label>
+            <div class="campo-flags">
+                <label class="campo-check" title="O builder não publica posts marcados como rascunho"><input type="checkbox" name="rascunho"> rascunho</label>
+                <label class="campo-check" title="O blog publica só uma prévia: resumo e títulos das seções, com o selo &quot;em breve&quot;"><input type="checkbox" name="spoiler"> spoiler</label>
+            </div>
+            <label class="campo-titulo">título <input name="titulo" placeholder="Título do post" required></label>
+            <label class="campo-slug">endereço
+                <span class="slug"><span id="slug-prefixo">/achados/</span><input name="slug" placeholder="gerado-pelo-titulo"><span>/</span></span>
+            </label>
+            <label class="campo-resumo">resumo <span id="resumo-contador" class="contador"></span>
+                <input name="resumo" placeholder="Uma frase para as listagens e para a descrição do link">
+            </label>
+            <label class="campo-tags">tags <input name="tags" placeholder="phishing, malware, ioc"></label>
+            <div id="tags-sugeridas" class="sugestoes" aria-label="Tags já usadas no blog"></div>
+        </form>
+
+        <div id="ferramentas" class="ferramentas" role="toolbar" aria-label="Formatação">
+            <div class="grupo-ferramentas">
+                <button type="button" data-acao="h2" title="Título de seção (##)">H2</button>
+                <button type="button" data-acao="h3" title="Subtítulo (###)">H3</button>
+                <button type="button" data-acao="h4" title="Trecho analisado (####)">H4</button>
+                <button type="button" data-acao="negrito" title="Negrito (Ctrl+B)"><b>B</b></button>
+                <button type="button" data-acao="italico" title="Itálico (Ctrl+I)"><i>I</i></button>
+                <button type="button" data-acao="codigo" title="Código na linha (Ctrl+E)">`c`</button>
+                <button type="button" data-acao="link" title="Link (Ctrl+K; ou cole uma URL sobre o texto selecionado)">link</button>
+            </div>
+            <div class="grupo-ferramentas">
+                <select id="sel-linguagem" title="Linguagem do bloco de código">
+                    <option>text</option><option>bat</option><option>powershell</option><option>bash</option>
+                    <option>python</option><option>javascript</option><option>http</option><option>sql</option>
+                    <option>json</option><option>yaml</option><option>html</option>
+                </select>
+                <button type="button" data-acao="bloco" title="Bloco de código com a linguagem escolhida">bloco</button>
+                <button type="button" data-acao="tabela" title="Tabela">tabela</button>
+                <button type="button" data-acao="lista" title="Lista">• lista</button>
+                <button type="button" data-acao="numerada" title="Lista numerada">1. lista</button>
+                <button type="button" data-acao="citacao" title="Citação">&gt; citação</button>
+                <button type="button" data-acao="separador" title="Separador (---)">―</button>
+                <button type="button" data-acao="imagem" title="Inserir imagem (ou cole um print com Ctrl+V)">imagem</button>
+            </div>
+            <div class="grupo-ferramentas grupo-sec">
+                <button type="button" data-acao="defang" title="Defang na seleção: hxxp, 93.94.52[.]22, evil[.]com">defang</button>
+                <button type="button" data-acao="refang" title="Desfaz o defang da seleção">refang</button>
+                <button type="button" data-acao="ip" title="Converte IP em decimal/hex/octal (ex.: 1566454806) para a forma normal">IP ofuscado</button>
+                <button type="button" data-acao="iocs" title="Procura IPs, URLs, domínios, hashes e arquivos e monta a tabela de IoCs">extrair IoCs</button>
+                <button type="button" data-acao="campo" title="Próximo campo ⟦…⟧ do modelo (F2)">⟦⟧ próximo</button>
+            </div>
+            <div class="grupo-ferramentas grupo-modo">
+                <button type="button" data-acao="modo" data-modo="editor" aria-pressed="false">editor</button>
+                <button type="button" data-acao="modo" data-modo="dividido" aria-pressed="true">dividido</button>
+                <button type="button" data-acao="modo" data-modo="previa" aria-pressed="false">prévia</button>
+            </div>
+        </div>
+
+        <div id="split" class="split" data-modo="dividido">
+            <textarea id="editor" spellcheck="true" lang="pt-BR" aria-label="Texto do post em markdown"
+                      placeholder="Escreva em markdown. Cole prints com Ctrl+V."></textarea>
+            <iframe id="preview" title="Prévia do post como ficará no blog"
+                    sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe>
+        </div>
+
+        <footer class="status">
+            <span id="st-palavras"></span>
+            <span id="st-leitura"></span>
+            <span id="st-blog"></span>
+            <button id="st-checklist" type="button" class="checklist" title="Checklist de publicação"></button>
+            <span id="st-salvo" class="st-salvo"></span>
+        </footer>
+    </main>
+</div>
+
+<dialog id="modal">
+    <form method="dialog">
+        <h2 id="modal-titulo"></h2>
+        <div id="modal-corpo"></div>
+        <menu id="modal-botoes"></menu>
+    </form>
+</dialog>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
